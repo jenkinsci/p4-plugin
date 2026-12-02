@@ -8,12 +8,12 @@ Before doing **any** work in this repo (reading/explaining code is fine),
 verify the local toolchain meets these minimums:
 
 ```bash
-java -version   # must report 17 or higher
+java -version   # must report 21 or higher
 mvn -version    # must report 3.9.9 or higher
 ```
 
-- **Java:** JDK 17+ required — the parent POM (`org.jenkins-ci.plugins:plugin:5.17`)
-  sets `maven.compiler.release=17` and enforces `requireJavaVersion: [17,)`.
+- **Java:** JDK 21+ required — the parent POM (`org.jenkins-ci.plugins:plugin`)
+  sets `maven.compiler.release=21` and enforces `requireJavaVersion: [21,)` for Jenkins 2.568.x.
 - **Maven:** 3.9.9+ required — the parent POM enforces `requireMavenVersion: [3.9.6,)`;
   treat 3.9.9 as the floor for this repo.
 
@@ -30,8 +30,8 @@ Core (P4D) with Jenkins. It is a standard Maven `hpi` (Jenkins plugin) project
 built on the `org.jenkins-ci.plugins:plugin` parent POM.
 
 - **Language / build:** Java, Maven, packaging `hpi`
-- **Java version:** JDK 17 minimum; CI builds on JDK 17 (linux) and JDK 17 (windows)
-- **Jenkins baseline:** `2.528.3` (see `pom.xml` `jenkins.baseline`)
+- **Java version:** JDK 21 minimum; CI builds on JDK 21 (linux) and JDK 21 (windows)
+- **Jenkins baseline:** `2.568.3` (see `pom.xml` `jenkins.baseline`)
 - **Root package:** `org.jenkinsci.plugins.p4`
 - **Core SCM entry point:** `src/main/java/org/jenkinsci/plugins/p4/PerforceScm.java`
 - **Perforce API:** `com.perforce:p4java`
