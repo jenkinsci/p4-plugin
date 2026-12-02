@@ -16,7 +16,7 @@
   <url>https://github.com/jenkinsci/p4-plugin</url>
 
   <properties>
-    <jenkins.baseline>2.528</jenkins.baseline>
+    <jenkins.baseline>2.568</jenkins.baseline>
     <jenkins.version>${jenkins.baseline}.3</jenkins.version>
     <hpi.strictBundledArtifacts>true</hpi.strictBundledArtifacts>
     <hpi.bundledArtifacts>jzlib,p4java,unirest-java-core,unirest-object-mappers-gson</hpi.bundledArtifacts>
@@ -59,7 +59,7 @@
       <dependency>
         <groupId>io.jenkins.tools.bom</groupId>
         <artifactId>bom-${jenkins.baseline}.x</artifactId>
-        <version>6607.v3ed3d8ddfed8</version>
+        <version>7436.v02974117228b_</version>
         <scope>import</scope>
         <type>pom</type>
       </dependency>
@@ -86,74 +86,11 @@
         <version>1.87</version>
       </dependency>
 
-      <!-- Direct dep; pin above BOM's 1402.v94c9ce464861, which has a known sandbox-bypass flaw -->
-      <dependency>
-        <groupId>org.jenkins-ci.plugins</groupId>
-        <artifactId>script-security</artifactId>
-        <version>1422.v06869826dd9b_</version>
-      </dependency>
-
-      <!-- Transitive via matrix-project -> junit; jackson2-api plugin still bundles an older line -->
-      <dependency>
-        <groupId>org.jenkins-ci.plugins</groupId>
-        <artifactId>jackson2-api</artifactId>
-        <version>2.22.2-445.vdc613f1d8012</version>
-      </dependency>
-      <dependency>
-        <groupId>com.fasterxml.jackson.core</groupId>
-        <artifactId>jackson-databind</artifactId>
-        <version>2.22.4</version>
-      </dependency>
-      <dependency>
-        <groupId>com.fasterxml.jackson.core</groupId>
-        <artifactId>jackson-core</artifactId>
-        <version>2.22.4</version>
-      </dependency>
-      <dependency>
-        <groupId>com.fasterxml.jackson.dataformat</groupId>
-        <artifactId>jackson-dataformat-cbor</artifactId>
-        <version>2.22.4</version>
-      </dependency>
-
-      <!-- Transitive via workflow-multibranch; pin past the version with a known snippet-generator flaw -->
-      <dependency>
-        <groupId>org.jenkins-ci.plugins.workflow</groupId>
-        <artifactId>workflow-cps</artifactId>
-        <version>4383.v04fa_a_3d67b_d9</version>
-      </dependency>
-
-      <!-- Transitive via scm-api -> asm-api; Jenkins BOM pins asm at 9.8 and asm-api plugin still bundles an older line -->
+      <!-- Transitive via scm-api -> asm-api; Jenkins core manages asm at 9.10.1, below the other asm artifacts -->
       <dependency>
         <groupId>org.ow2.asm</groupId>
         <artifactId>asm</artifactId>
         <version>9.11.1</version>
-      </dependency>
-      <dependency>
-        <groupId>org.ow2.asm</groupId>
-        <artifactId>asm-analysis</artifactId>
-        <version>9.11.1</version>
-      </dependency>
-      <dependency>
-        <groupId>org.ow2.asm</groupId>
-        <artifactId>asm-commons</artifactId>
-        <version>9.11.1</version>
-      </dependency>
-      <dependency>
-        <groupId>org.ow2.asm</groupId>
-        <artifactId>asm-tree</artifactId>
-        <version>9.11.1</version>
-      </dependency>
-      <dependency>
-        <groupId>org.ow2.asm</groupId>
-        <artifactId>asm-util</artifactId>
-        <version>9.11.1</version>
-      </dependency>
-
-      <!-- Transitive via json-api; json-api plugin still bundles an older line -->
-      <dependency>
-        <groupId>org.json</groupId>
-        <artifactId>json</artifactId>
-        <version>20260719</version>
       </dependency>
     </dependencies>
   </dependencyManagement>
