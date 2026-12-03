@@ -1,5 +1,13 @@
 ## Release notes
 
+### Release 1.18.2 (major features/fixes)
+
+[@34115](https://swarm.workshop.perforce.com/changes/34115) - Merge pull request #288 from jenkinsci/security-fixes-baseline-2.568
+Update dependencies
+
+[@34112](https://swarm.workshop.perforce.com/changes/34112) - Merge pull request #287 from HeikoNardmann/AITI-1254-dedupe-path-filter-changes
+[JENKINS-76562] List each change once when a path filter is configured
+
 ### Release 1.18.1 (major features/fixes)
 
 [@33937](https://swarm.workshop.perforce.com/changes/33937) - Merge pull request #281 from jenkinsci/ChangelogBaselineWalkback
