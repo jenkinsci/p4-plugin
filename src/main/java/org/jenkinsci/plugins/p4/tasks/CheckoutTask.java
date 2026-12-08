@@ -80,8 +80,7 @@ public class CheckoutTask extends AbstractTask implements FileCallable<Boolean>,
 				// JENKINS-66648
 				if (label.equals("now")) {
 					buildChange = new P4ChangeRef(head);
-				}
-				else if (p4.isLabel(label)) {
+				} else if (p4.isLabel(label)) {
 					Label labelSpec = p4.getLabel(label);
 					String revSpec = labelSpec.getRevisionSpec();
 					if (revSpec != null && !revSpec.isEmpty() && revSpec.startsWith("@")) {
@@ -101,8 +100,7 @@ public class CheckoutTask extends AbstractTask implements FileCallable<Boolean>,
 						logger.warning(warn);
 						p4.log(warn);
 					}
-				}
-				else if (p4.isCounter(label)) {
+				} else if (p4.isCounter(label)) {
 					try {
 						String counter = p4.getCounter(label);
 						// if a change number, add change...
