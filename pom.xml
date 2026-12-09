@@ -19,7 +19,9 @@
     <jenkins.baseline>2.568</jenkins.baseline>
     <jenkins.version>${jenkins.baseline}.3</jenkins.version>
     <hpi.strictBundledArtifacts>true</hpi.strictBundledArtifacts>
-    <hpi.bundledArtifacts>jzlib,p4java,unirest-java-core,unirest-object-mappers-gson</hpi.bundledArtifacts>
+    <hpi.bundledArtifacts>jzlib,p4java,unirest-java-core,unirest-modules-gson</hpi.bundledArtifacts>
+    <!-- unirest-java-core and its JSON engine module must be the same version, see #1608 -->
+    <unirest.version>4.4.5</unirest.version>
     <ban-deprecated-stapler.skip>false</ban-deprecated-stapler.skip>
     <ban-commons-lang-2.skip>false</ban-commons-lang-2.skip>
     <ban-junit4-imports.skip>false</ban-junit4-imports.skip>
@@ -147,13 +149,16 @@
     <dependency>
       <groupId>com.konghq</groupId>
       <artifactId>unirest-java-core</artifactId>
-      <version>4.4.5</version>
+      <version>${unirest.version}</version>
     </dependency>
 
     <dependency>
       <groupId>com.konghq</groupId>
-      <artifactId>unirest-object-mappers-gson</artifactId>
-      <version>4.2.9</version>
+      <!-- Provides kong.unirest.modules.gson.GsonEngine, which CoreFactory looks up by name with the plugin's
+           class loader. The older unirest-object-mappers-gson is only found through ServiceLoader and the thread
+           context class loader, which does not see plugin jars, so JSONObject failed to initialize (#1608). -->
+      <artifactId>unirest-modules-gson</artifactId>
+      <version>${unirest.version}</version>
     </dependency>
 
     <!-- Jenkins dependencies -->
