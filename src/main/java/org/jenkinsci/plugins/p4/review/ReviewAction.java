@@ -8,13 +8,14 @@ import hudson.model.Item;
 import hudson.model.Job;
 import hudson.model.ParameterDefinition;
 import hudson.model.ParameterValue;
-import hudson.model.ParametersAction;
 import hudson.model.Queue;
 import hudson.model.StringParameterDefinition;
 import hudson.model.StringParameterValue;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletResponse;
 import jenkins.model.Jenkins;
 import jenkins.model.ParameterizedJobMixIn.ParameterizedJob;
+import jenkins.util.SystemProperties;
 import jenkins.util.TimeDuration;
 import net.sf.json.JSONObject;
 import org.kohsuke.stapler.StaplerRequest2;
@@ -26,8 +27,19 @@ import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.Iterator;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.logging.Logger;
 
 public class ReviewAction<T extends Job<?, ?> & ParameterizedJob<?, ?>> implements Action {
+
+	private static final Logger logger = Logger.getLogger(ReviewAction.class.getName());
+
+	/**
+	 * System property for the maximum number of queued items per job, e.g.
+	 * {@code -Dorg.jenkinsci.plugins.p4.review.ReviewAction.maxQueuedItems=20}.
+	 */
+	private static final String MAX_QUEUED_ITEMS = ReviewAction.class.getName() + ".maxQueuedItems";
+	private static final int DEFAULT_MAX_QUEUED_ITEMS = 10;
 
 	private final T project;
 
@@ -109,11 +121,27 @@ public class ReviewAction<T extends Job<?, ?> & ParameterizedJob<?, ?>> implemen
 		CauseAction cause = new CauseAction(new Cause.UserIdCause());
 
 		List<ParameterValue> internalParams = extractAndRemoveInternalParameters(values);
-		ParametersAction params = new SafeParametersAction(values, internalParams);
+		SafeParametersAction params = new SafeParametersAction(values, internalParams);
 
 		Jenkins j = Jenkins.get();
 		Queue queue = j.getQueue();
-		queue.schedule(project, delay.getTimeInSeconds(), params, cause);
+		AtomicBoolean refused = new AtomicBoolean();
+		Queue.withLock(() -> {
+			if (isQueueFull(queue, params)) {
+				refused.set(true);
+				return;
+			}
+			queue.schedule(project, delay.getTimeInSeconds(), params, cause);
+		});
+
+		if (refused.get()) {
+			ParameterValue review = params.getParameter(ReviewProp.SWARM_REVIEW.getProp());
+			logger.severe("Build request for review " + (review == null ? null : review.getValue()) + " refused: job '"
+					+ project.getFullName() + "' already has " + getMaxQueuedItems() + " queued items (limit set by -D"
+					+ MAX_QUEUED_ITEMS + ")");
+			rsp.sendError(HttpServletResponse.SC_SERVICE_UNAVAILABLE, "Too many queued builds for " + project.getFullName());
+			return;
+		}
 
 		// send the user back to the job top page.
 		rsp.sendRedirect("../");
@@ -141,6 +169,27 @@ public class ReviewAction<T extends Job<?, ?> & ParameterizedJob<?, ?>> implemen
 			}
 		}
 		return internal;
+	}
+
+	/**
+	 * The job's queue is full when it holds the maximum number of items and the request would add a new item,
+	 * rather than update a queued item (see {@link SafeParametersAction#shouldSchedule}).
+	 */
+	private boolean isQueueFull(Queue queue, SafeParametersAction params) {
+		List<Queue.Item> items = queue.getItems(project);
+		if (items.size() < getMaxQueuedItems()) {
+			return false;
+		}
+		for (Queue.Item item : items) {
+			if (!params.shouldSchedule(new ArrayList<>(item.getAllActions()))) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	private static int getMaxQueuedItems() {
+		return SystemProperties.getInteger(MAX_QUEUED_ITEMS, DEFAULT_MAX_QUEUED_ITEMS);
 	}
 
 	private List<ParameterDefinition> getParameterDefinitions() {
