@@ -40,10 +40,10 @@ pipeline {
 						reportName: 'LinuxTestReport'
 					]
 
-					publishCoverage adapters: [
-						jacocoAdapter('target/site/jacoco/jacoco.xml')
-					],
-					sourceFileResolver: sourceFiles('STORE_LAST_BUILD')
+					recordCoverage(
+						tools: [[parser: 'JACOCO', pattern: 'target/site/jacoco/jacoco.xml']],
+						sourceCodeRetention: 'LAST_BUILD'
+					)
 				}
 				success {
 					archiveArtifacts artifacts: 'target/p4.hpi', fingerprint: true
